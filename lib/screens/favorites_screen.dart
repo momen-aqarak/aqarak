@@ -47,7 +47,8 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
       appBar: AppBar(
         backgroundColor: AqarakColors.petrol,
         foregroundColor: Colors.white,
-        title: const Text('المفضلة'),
+        title: Text(tr('المفضلة', 'Favorites')),
+        actions: const [LangButton()],
       ),
       body: future == null
           ? Center(
@@ -55,7 +56,8 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                 const Icon(Icons.favorite_border,
                     size: 56, color: AqarakColors.gold),
                 const SizedBox(height: 12),
-                const Text('سجّل دخول علشان تحفظ العقارات اللي عجبتك'),
+                Text(tr('سجّل دخول علشان تحفظ العقارات اللي عجبتك',
+                    'Sign in to save the properties you like')),
                 const SizedBox(height: 12),
                 FilledButton(
                   style: FilledButton.styleFrom(
@@ -65,7 +67,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                         MaterialPageRoute(builder: (_) => const AuthScreen()));
                     if (ok == true) _reload();
                   },
-                  child: const Text('تسجيل الدخول'),
+                  child: Text(tr('تسجيل الدخول', 'Sign in')),
                 ),
               ]),
             )
@@ -77,8 +79,9 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                 }
                 final items = snap.data ?? [];
                 if (items.isEmpty) {
-                  return const Center(
-                      child: Text('لسه مضفتش عقارات للمفضلة'));
+                  return Center(
+                      child: Text(tr('لسه مضفتش عقارات للمفضلة',
+                          'No favorites yet')));
                 }
                 return RefreshIndicator(
                   onRefresh: () async => _reload(),
