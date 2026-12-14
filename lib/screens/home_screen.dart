@@ -62,17 +62,19 @@ class _HomeScreenState extends State<HomeScreen> {
                 if (snap.hasError) {
                   return SliverFillRemaining(
                     child: _message(Icons.wifi_off,
-                        'تعذر تحميل الإعلانات، تأكد من الاتصال بالإنترنت',
+                        tr('تعذر تحميل الإعلانات، تأكد من الاتصال بالإنترنت',
+                            'Could not load listings. Check your internet connection.'),
                         action: TextButton(
                             onPressed: _reload,
-                            child: const Text('إعادة المحاولة'))),
+                            child: Text(tr('إعادة المحاولة', 'Try again')))),
                   );
                 }
                 final items = snap.data!;
                 if (items.isEmpty) {
                   return SliverFillRemaining(
                     child: _message(Icons.home_work_outlined,
-                        'لا توجد إعلانات مطابقة حاليًا\nكن أول من يضيف عقاره على عقارك'),
+                        tr('لا توجد إعلانات مطابقة حاليًا\nكن أول من يضيف عقاره على عقارك',
+                            'No matching listings yet\nBe the first to add your property on Aqarak')),
                   );
                 }
                 return SliverPadding(
@@ -118,20 +120,25 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(Icons.home_work_rounded, color: AqarakColors.gold, size: 34),
-              SizedBox(width: 10),
-              Text('عقارك',
-                  style: TextStyle(
+              const Icon(Icons.home_work_rounded,
+                  color: AqarakColors.gold, size: 34),
+              const SizedBox(width: 10),
+              Text(tr('عقارك', 'Aqarak'),
+                  style: const TextStyle(
                       color: Colors.white,
                       fontSize: 28,
                       fontWeight: FontWeight.bold)),
+              const Spacer(),
+              const LangButton(),
             ],
           ),
           const SizedBox(height: 4),
-          const Text('مساحتك تبدأ من هنا • بيع • شراء • إيجار',
-              style: TextStyle(color: AqarakColors.gold, fontSize: 14)),
+          Text(
+              tr('مساحتك تبدأ من هنا • بيع • شراء • إيجار',
+                  'Your space starts here • Buy • Sell • Rent'),
+              style: const TextStyle(color: AqarakColors.gold, fontSize: 14)),
           const SizedBox(height: 18),
           TextField(
             controller: searchCtrl,
@@ -141,7 +148,8 @@ class _HomeScreenState extends State<HomeScreen> {
               _reload();
             },
             decoration: InputDecoration(
-              hintText: 'ابحث بالحي أو المدينة أو عنوان الإعلان',
+              hintText: tr('ابحث بالحي أو المدينة أو عنوان الإعلان',
+                  'Search by district, city or title'),
               prefixIcon: const Icon(Icons.search),
               suffixIcon: query.isEmpty
                   ? null
@@ -169,9 +177,13 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          Wrap(
+            runSpacing: 6,
             children: [
-              for (final e in {'all': 'الكل', ...listingTypes}.entries)
+              for (final e in {
+                'all': tr('الكل', 'All'),
+                for (final k in listingTypeKeys) k: listingTypeName(k),
+              }.entries)
                 Padding(
                   padding: const EdgeInsetsDirectional.only(end: 8),
                   child: ChoiceChip(
@@ -194,15 +206,18 @@ class _HomeScreenState extends State<HomeScreen> {
           Row(
             children: [
               Expanded(
-                child: _dropdown('المدينة', cityFilter,
-                    {for (final c in saudiCities) c: c}, (v) {
+                child: _dropdown(tr('المدينة', 'City'), cityFilter,
+                    {for (final c in saudiCities) c: cityName(c)}, (v) {
                   cityFilter = v;
                   _reload();
                 }),
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: _dropdown('نوع العقار', propertyFilter, propertyTypes,
+                child: _dropdown(
+                    tr('نوع العقار', 'Property type'),
+                    propertyFilter,
+                    {for (final k in propertyTypeKeys) k: propertyTypeName(k)},
                     (v) {
                   propertyFilter = v;
                   _reload();
@@ -227,7 +242,7 @@ class _HomeScreenState extends State<HomeScreen> {
             const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       ),
       items: [
-        const DropdownMenuItem(value: null, child: Text('الكل')),
+        DropdownMenuItem(value: null, child: Text(tr('الكل', 'All'))),
         for (final e in options.entries)
           DropdownMenuItem(value: e.key, child: Text(e.value)),
       ],
