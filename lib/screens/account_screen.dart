@@ -139,8 +139,9 @@ class _AccountScreenState extends State<AccountScreen> {
                         ),
                       ],
                       const SizedBox(height: 8),
-                      _subscriptionCard(sub),
-                      if (sub != null)
+                      _subscriptionCard(sub,
+                          isOwner: snap.data!['isAdmin'] == true),
+                      if (sub != null && snap.data!['isAdmin'] != true)
                         OutlinedButton.icon(
                           onPressed: () async {
                             await Navigator.push(
@@ -198,7 +199,17 @@ class _AccountScreenState extends State<AccountScreen> {
     );
   }
 
-  Widget _subscriptionCard(Map? sub) {
+  Widget _subscriptionCard(Map? sub, {bool isOwner = false}) {
+    if (isOwner) {
+      return const Card(
+        color: Colors.white,
+        child: ListTile(
+          leading: Icon(Icons.verified_user, color: AqarakColors.gold),
+          title: Text('حساب المالك'),
+          subtitle: Text('مجاني دائمًا • كل الصلاحيات مفتوحة'),
+        ),
+      );
+    }
     if (sub == null) return const SizedBox.shrink();
     final ends = DateTime.parse(sub['ends_at']).toLocal();
     final graceEnds = ends.add(const Duration(days: 2));
