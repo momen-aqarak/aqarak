@@ -65,11 +65,12 @@ class _AccountScreenState extends State<AccountScreen> {
       appBar: AppBar(
         backgroundColor: AqarakColors.petrol,
         foregroundColor: Colors.white,
-        title: const Text('حسابي'),
+        title: Text(tr('حسابي', 'My account')),
         actions: [
+          const LangButton(),
           if (user != null)
             IconButton(
-              tooltip: 'تسجيل الخروج',
+              tooltip: tr('تسجيل الخروج', 'Sign out'),
               icon: const Icon(Icons.logout),
               onPressed: () async {
                 await supabase.auth.signOut();
@@ -88,7 +89,7 @@ class _AccountScreenState extends State<AccountScreen> {
                       MaterialPageRoute(builder: (_) => const AuthScreen()));
                   if (ok == true) _reload();
                 },
-                child: const Text('تسجيل الدخول / إنشاء حساب'),
+                child: Text(tr('تسجيل الدخول / إنشاء حساب', 'Sign in / Create account')),
               ),
             )
           : FutureBuilder<Map<String, dynamic>>(
@@ -98,7 +99,9 @@ class _AccountScreenState extends State<AccountScreen> {
                   return const Center(child: CircularProgressIndicator());
                 }
                 if (snap.hasError) {
-                  return const Center(child: Text('تعذر تحميل بيانات الحساب'));
+                  return Center(
+                      child: Text(tr('تعذر تحميل بيانات الحساب',
+                          'Could not load account details')));
                 }
                 final profile = snap.data!['profile'] as Map?;
                 final sub = snap.data!['sub'] as Map?;
@@ -116,7 +119,7 @@ class _AccountScreenState extends State<AccountScreen> {
                             backgroundColor: AqarakColors.gold,
                             child: Icon(Icons.person, color: Colors.white),
                           ),
-                          title: Text(profile?['full_name'] ?? 'مستخدم عقارك'),
+                          title: Text(profile?['full_name'] ?? tr('مستخدم عقارك', 'Aqarak user')),
                           subtitle: Text(user.email ?? ''),
                         ),
                       ),
@@ -135,7 +138,7 @@ class _AccountScreenState extends State<AccountScreen> {
                             _reload();
                           },
                           icon: const Icon(Icons.admin_panel_settings),
-                          label: const Text('لوحة الإدارة'),
+                          label: Text(tr('لوحة الإدارة', 'Admin panel')),
                         ),
                       ],
                       const SizedBox(height: 8),
@@ -152,15 +155,16 @@ class _AccountScreenState extends State<AccountScreen> {
                             _reload();
                           },
                           icon: const Icon(Icons.account_balance),
-                          label: const Text('تجديد الاشتراك (تحويل بنكي)'),
+                          label: Text(tr('تجديد الاشتراك (تحويل بنكي)',
+                              'Renew subscription (bank transfer)')),
                         ),
                       const SizedBox(height: 16),
-                      Text('إعلاناتي (${mine.length})',
+                      Text('${tr('إعلاناتي', 'My listings')} (${mine.length})',
                           style: const TextStyle(
                               fontSize: 16, fontWeight: FontWeight.bold)),
                       const SizedBox(height: 8),
                       if (mine.isEmpty)
-                        const Text('لسه مضفتش إعلانات'),
+                        Text(tr('لسه مضفتش إعلانات', 'No listings yet')),
                       for (final m in mine) ...[
                         Stack(children: [
                           ListingCard(item: m),
@@ -181,12 +185,12 @@ class _AccountScreenState extends State<AccountScreen> {
   }
 
   Widget _statusChip(String? s) {
-    const names = {
-      'draft': 'مسودة',
-      'published': 'منشور',
-      'hidden': 'مخفي',
-      'sold': 'تم البيع',
-      'rented': 'تم التأجير',
+    final names = {
+      'draft': tr('مسودة', 'Draft'),
+      'published': tr('منشور', 'Published'),
+      'hidden': tr('مخفي', 'Hidden'),
+      'sold': tr('تم البيع', 'Sold'),
+      'rented': tr('تم التأجير', 'Rented'),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -201,12 +205,13 @@ class _AccountScreenState extends State<AccountScreen> {
 
   Widget _subscriptionCard(Map? sub, {bool isOwner = false}) {
     if (isOwner) {
-      return const Card(
+      return Card(
         color: Colors.white,
         child: ListTile(
-          leading: Icon(Icons.verified_user, color: AqarakColors.gold),
-          title: Text('حساب المالك'),
-          subtitle: Text('مجاني دائمًا • كل الصلاحيات مفتوحة'),
+          leading: const Icon(Icons.verified_user, color: AqarakColors.gold),
+          title: Text(tr('حساب المالك', 'Owner account')),
+          subtitle: Text(tr('مجاني دائمًا • كل الصلاحيات مفتوحة',
+              'Always free • Full access')),
         ),
       );
     }
@@ -224,12 +229,16 @@ class _AccountScreenState extends State<AccountScreen> {
       child: ListTile(
         leading: Icon(active ? Icons.workspace_premium : Icons.warning_amber,
             color: active ? AqarakColors.gold : Colors.red),
-        title: Text(trial ? 'الشهر المجاني' : 'اشتراك الأفراد'),
+        title: Text(trial
+            ? tr('الشهر المجاني', 'Free month')
+            : tr('اشتراك الأفراد', 'Individual plan')),
         subtitle: Text(!active
-            ? 'الاشتراك منتهي — جدد علشان تقدر تضيف إعلانات'
+            ? tr('الاشتراك منتهي — جدد علشان تقدر تضيف إعلانات',
+                'Subscription ended — renew to add listings')
             : now.isAfter(ends)
-                ? 'أنت في فترة السماح (يومين)'
-                : 'متبقي $daysLeft يوم • بعدها ${sub['monthly_price']} ريال شهريًا'),
+                ? tr('أنت في فترة السماح (يومين)', 'You are in the 2-day grace period')
+                : tr('متبقي $daysLeft يوم • بعدها ${sub['monthly_price']} ريال شهريًا',
+                    '$daysLeft days left • then ${sub['monthly_price']} SAR/month')),
       ),
     );
   }
