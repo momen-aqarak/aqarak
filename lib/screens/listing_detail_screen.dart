@@ -90,7 +90,9 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
     final phone = (item['whatsapp'] ?? item['contact_phone']) as String?;
     if (phone == null) return;
     final text = Uri.encodeComponent(
-        'السلام عليكم، بخصوص إعلانك على عقارك: ${item['title']}');
+        tr('السلام عليكم، بخصوص إعلانك على عقارك: ',
+                'Hello, about your listing on Aqarak: ') +
+            (item['title'] ?? '').toString());
     await launchUrl(Uri.parse('https://wa.me/${_intlPhone(phone)}?text=$text'),
         mode: LaunchMode.externalApplication);
   }
@@ -103,7 +105,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
       appBar: AppBar(
         backgroundColor: AqarakColors.petrol,
         foregroundColor: Colors.white,
-        title: Text(propertyTypes[item['property_type']] ?? 'عقار'),
+        title: Text(propertyTypeName(item['property_type'])),
         actions: [
           IconButton(
             onPressed: _toggleFavorite,
@@ -124,15 +126,15 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                 Row(
                   children: [
                     Chip(
-                      label: Text(listingTypes[item['listing_type']] ?? ''),
+                      label: Text(listingTypeName(item['listing_type'])),
                       backgroundColor: AqarakColors.gold.withValues(alpha: 0.2),
                     ),
                     const SizedBox(width: 8),
                     if (item['is_verified'] == true)
-                      const Chip(
-                        avatar: Icon(Icons.verified,
+                      Chip(
+                        avatar: const Icon(Icons.verified,
                             size: 18, color: AqarakColors.petrol),
-                        label: Text('موثّق'),
+                        label: Text(tr('موثّق', 'Verified')),
                       ),
                   ],
                 ),
@@ -154,7 +156,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                 Row(children: [
                   const Icon(Icons.location_on, size: 18, color: Colors.grey),
                   Text(
-                      '${item['city'] ?? ''}${item['district'] != null ? ' - ${item['district']}' : ''}'),
+                      '${cityName(item['city'])}${item['district'] != null ? ' - ${item['district']}' : ''}'),
                 ]),
                 const Divider(height: 28),
                 Wrap(
@@ -163,30 +165,30 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                   children: [
                     if (item['area'] != null)
                       _spec(Icons.square_foot,
-                          '${(item['area'] as num).round()} م²'),
+                          '${(item['area'] as num).round()} ${tr('م²', 'm²')}'),
                     if ((item['rooms'] ?? 0) > 0)
-                      _spec(Icons.bed_outlined, '${item['rooms']} غرف'),
+                      _spec(Icons.bed_outlined, tr('${item['rooms']} غرف', '${item['rooms']} rooms')),
                     if ((item['bathrooms'] ?? 0) > 0)
                       _spec(Icons.bathtub_outlined,
-                          '${item['bathrooms']} دورات مياه'),
+                          tr('${item['bathrooms']} دورات مياه', '${item['bathrooms']} baths')),
                     _spec(Icons.visibility_outlined,
-                        '${item['views_count'] ?? 0} مشاهدة'),
+                        tr('${item['views_count'] ?? 0} مشاهدة', '${item['views_count'] ?? 0} views')),
                   ],
                 ),
                 if ((item['description'] ?? '').toString().isNotEmpty) ...[
                   const SizedBox(height: 20),
-                  const Text('الوصف',
-                      style:
-                          TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  Text(tr('الوصف', 'Description'),
+                      style: const TextStyle(
+                          fontSize: 16, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 6),
                   Text(item['description'],
                       style: const TextStyle(height: 1.7)),
                 ],
                 if (features.isNotEmpty) ...[
                   const SizedBox(height: 20),
-                  const Text('المميزات',
-                      style:
-                          TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  Text(tr('المميزات', 'Features'),
+                      style: const TextStyle(
+                          fontSize: 16, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
@@ -196,14 +198,14 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                         Chip(
                           avatar: const Icon(Icons.check,
                               size: 16, color: AqarakColors.petrol),
-                          label: Text(f),
+                          label: Text(featureName(f)),
                           backgroundColor: Colors.white,
                         ),
                     ],
                   ),
                 ],
                 const SizedBox(height: 20),
-                _regaBox(),
+                if (item['listing_type'] != 'wanted') _regaBox(),
               ],
             ),
           ),
@@ -224,7 +226,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                                   const EdgeInsets.symmetric(vertical: 14)),
                           onPressed: _call,
                           icon: const Icon(Icons.call),
-                          label: const Text('اتصال'),
+                          label: Text(tr('اتصال', 'Call')),
                         ),
                       ),
                     const SizedBox(width: 10),
@@ -235,7 +237,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                             padding: const EdgeInsets.symmetric(vertical: 14)),
                         onPressed: _whatsapp,
                         icon: const Icon(Icons.chat),
-                        label: const Text('واتساب'),
+                        label: Text(tr('واتساب', 'WhatsApp')),
                       ),
                     ),
                   ],
@@ -294,18 +296,18 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(children: [
-            Icon(Icons.policy_outlined, color: AqarakColors.goldDark),
-            SizedBox(width: 6),
-            Text('بيانات ترخيص الإعلان',
-                style: TextStyle(
+          Row(children: [
+            const Icon(Icons.policy_outlined, color: AqarakColors.goldDark),
+            const SizedBox(width: 6),
+            Text(tr('بيانات ترخيص الإعلان', 'Ad license details'),
+                style: const TextStyle(
                     fontWeight: FontWeight.bold, color: AqarakColors.goldDark)),
           ]),
           const SizedBox(height: 10),
-          _row('المعلن', item['advertiser_name'] ?? '-'),
-          _row('رقم ترخيص الإعلان', item['ad_license_no'] ?? '-'),
-          _row('تاريخ انتهاء الترخيص', expiry),
-          _row('رقم رخصة فال', item['advertiser_fal_no'] ?? '-'),
+          _row(tr('المعلن', 'Advertiser'), item['advertiser_name'] ?? '-'),
+          _row(tr('رقم ترخيص الإعلان', 'Ad license no.'), item['ad_license_no'] ?? '-'),
+          _row(tr('تاريخ انتهاء الترخيص', 'License expiry'), expiry),
+          _row(tr('رقم رخصة فال', 'FAL license no.'), item['advertiser_fal_no'] ?? '-'),
         ],
       ),
     );
