@@ -42,13 +42,14 @@ class _AuthScreenState extends State<AuthScreen> {
           await showDialog(
             context: context,
             builder: (_) => AlertDialog(
-              title: const Text('تأكيد الإيميل'),
-              content: const Text(
-                  'بعتنالك رسالة على الإيميل. افتحها واضغط على رابط التأكيد، وبعدها سجّل دخول.'),
+              title: Text(tr('تأكيد الإيميل', 'Confirm your email')),
+              content: Text(tr(
+                  'بعتنالك رسالة على الإيميل. افتحها واضغط على رابط التأكيد، وبعدها سجّل دخول.',
+                  'We sent you an email. Open it, tap the confirmation link, then sign in.')),
               actions: [
                 TextButton(
                     onPressed: () => Navigator.pop(context),
-                    child: const Text('تمام'))
+                    child: Text(tr('تمام', 'OK')))
               ],
             ),
           );
@@ -63,7 +64,8 @@ class _AuthScreenState extends State<AuthScreen> {
     } on AuthException catch (e) {
       setState(() => error = _arabicError(e.message));
     } catch (_) {
-      setState(() => error = 'حصلت مشكلة في الاتصال، حاول تاني');
+      setState(() => error = tr('حصلت مشكلة في الاتصال، حاول تاني',
+          'Connection problem, please try again'));
     } finally {
       if (mounted) setState(() => loading = false);
     }
@@ -71,10 +73,11 @@ class _AuthScreenState extends State<AuthScreen> {
 
   String _arabicError(String m) {
     final s = m.toLowerCase();
-    if (s.contains('invalid login')) return 'الإيميل أو كلمة المرور غلط';
-    if (s.contains('already registered')) return 'الإيميل ده مسجل قبل كده';
-    if (s.contains('not confirmed')) return 'لازم تأكد الإيميل الأول';
-    if (s.contains('password')) return 'كلمة المرور لازم تكون 6 حروف على الأقل';
+    if (s.contains('invalid login')) return tr('الإيميل أو كلمة المرور غلط', 'Wrong email or password');
+    if (s.contains('already registered')) return tr('الإيميل ده مسجل قبل كده', 'This email is already registered');
+    if (s.contains('not confirmed')) return tr('لازم تأكد الإيميل الأول', 'Please confirm your email first');
+    if (s.contains('password')) return tr('كلمة المرور لازم تكون 6 حروف على الأقل',
+          'Password must be at least 6 characters');
     return m;
   }
 
@@ -84,7 +87,9 @@ class _AuthScreenState extends State<AuthScreen> {
       appBar: AppBar(
         backgroundColor: AqarakColors.petrol,
         foregroundColor: Colors.white,
-        title: Text(signUp ? 'إنشاء حساب' : 'تسجيل الدخول'),
+        title: Text(signUp
+            ? tr('إنشاء حساب', 'Create account')
+            : tr('تسجيل الدخول', 'Sign in')),
       ),
       body: Center(
         child: SingleChildScrollView(
@@ -99,9 +104,9 @@ class _AuthScreenState extends State<AuthScreen> {
                   const Icon(Icons.home_work_rounded,
                       size: 64, color: AqarakColors.gold),
                   const SizedBox(height: 8),
-                  const Text('عقارك',
+                  Text(tr('عقارك', 'Aqarak'),
                       textAlign: TextAlign.center,
-                      style: TextStyle(
+                      style: const TextStyle(
                           fontSize: 26,
                           fontWeight: FontWeight.bold,
                           color: AqarakColors.petrol)),
@@ -109,9 +114,11 @@ class _AuthScreenState extends State<AuthScreen> {
                   if (signUp) ...[
                     TextFormField(
                       controller: name,
-                      decoration: const InputDecoration(labelText: 'الاسم'),
+                      decoration: InputDecoration(labelText: tr('الاسم', 'Name')),
                       validator: (v) =>
-                          (v ?? '').trim().isEmpty ? 'اكتب اسمك' : null,
+                          (v ?? '').trim().isEmpty
+                              ? tr('اكتب اسمك', 'Enter your name')
+                              : null,
                     ),
                     const SizedBox(height: 12),
                   ],
@@ -119,9 +126,12 @@ class _AuthScreenState extends State<AuthScreen> {
                     controller: email,
                     keyboardType: TextInputType.emailAddress,
                     textDirection: TextDirection.ltr,
-                    decoration: const InputDecoration(labelText: 'الإيميل'),
+                    decoration:
+                        InputDecoration(labelText: tr('الإيميل', 'Email')),
                     validator: (v) =>
-                        (v ?? '').contains('@') ? null : 'اكتب إيميل صحيح',
+                        (v ?? '').contains('@')
+                        ? null
+                        : tr('اكتب إيميل صحيح', 'Enter a valid email'),
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
@@ -129,9 +139,9 @@ class _AuthScreenState extends State<AuthScreen> {
                     obscureText: true,
                     textDirection: TextDirection.ltr,
                     decoration:
-                        const InputDecoration(labelText: 'كلمة المرور'),
+                        InputDecoration(labelText: tr('كلمة المرور', 'Password')),
                     validator: (v) => (v ?? '').length < 6
-                        ? '6 حروف على الأقل'
+                        ? tr('6 حروف على الأقل', 'At least 6 characters')
                         : null,
                   ),
                   if (error != null) ...[
@@ -152,7 +162,9 @@ class _AuthScreenState extends State<AuthScreen> {
                             width: 20,
                             child: CircularProgressIndicator(
                                 strokeWidth: 2, color: Colors.white))
-                        : Text(signUp ? 'إنشاء الحساب' : 'دخول'),
+                        : Text(signUp
+                            ? tr('إنشاء الحساب', 'Create account')
+                            : tr('دخول', 'Sign in')),
                   ),
                   TextButton(
                     onPressed: () => setState(() {
@@ -160,8 +172,9 @@ class _AuthScreenState extends State<AuthScreen> {
                       error = null;
                     }),
                     child: Text(signUp
-                        ? 'عندك حساب؟ سجّل دخول'
-                        : 'معندكش حساب؟ اعمل حساب جديد (أول شهر مجاني)'),
+                        ? tr('عندك حساب؟ سجّل دخول', 'Have an account? Sign in')
+                        : tr('معندكش حساب؟ اعمل حساب جديد (أول شهر مجاني)',
+                            'New here? Create an account (first month free)')),
                   ),
                 ],
               ),
