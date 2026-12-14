@@ -10,6 +10,7 @@ import 'screens/auth_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await loadLang();
   await Supabase.initialize(url: supabaseUrl, publishableKey: supabasePublishableKey);
   runApp(const AqarakApp());
 }
@@ -19,28 +20,32 @@ class AqarakApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'عقارك',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: AqarakColors.petrol,
-          primary: AqarakColors.petrol,
-          secondary: AqarakColors.gold,
-          surface: AqarakColors.ivory,
+    // أي تغيير في اللغة بيعيد بناء التطبيق كله بالاتجاه الصح
+    return ValueListenableBuilder<String>(
+      valueListenable: appLang,
+      builder: (context, lang, _) => MaterialApp(
+        title: tr('عقارك', 'Aqarak'),
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(
+          useMaterial3: true,
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: AqarakColors.petrol,
+            primary: AqarakColors.petrol,
+            secondary: AqarakColors.gold,
+            surface: AqarakColors.ivory,
+          ),
+          scaffoldBackgroundColor: AqarakColors.ivory,
+          inputDecorationTheme: InputDecorationTheme(
+            filled: true,
+            fillColor: Colors.white,
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+          ),
         ),
-        scaffoldBackgroundColor: AqarakColors.ivory,
-        inputDecorationTheme: InputDecorationTheme(
-          filled: true,
-          fillColor: Colors.white,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-        ),
+        builder: (context, child) => Directionality(
+            textDirection: lang == 'en' ? TextDirection.ltr : TextDirection.rtl,
+            child: child!),
+        home: RootScreen(key: ValueKey(lang)),
       ),
-      // التطبيق كله من اليمين للشمال
-      builder: (context, child) =>
-          Directionality(textDirection: TextDirection.rtl, child: child!),
-      home: const RootScreen(),
     );
   }
 }
@@ -53,7 +58,9 @@ class RootScreen extends StatefulWidget {
 }
 
 class _RootScreenState extends State<RootScreen> {
-  int tab = 0;
+  // بيفتكر التبويب المفتوح لما اللغة تتغير
+  static int lastTab = 0;
+  int tab = lastTab;
 
   Future<void> _addListing() async {
     if (supabase.auth.currentUser == null) {
@@ -81,20 +88,23 @@ class _RootScreenState extends State<RootScreen> {
               foregroundColor: Colors.white,
               onPressed: _addListing,
               icon: const Icon(Icons.add_home_work),
-              label: const Text('أضف عقارك'),
+              label: Text(tr('أضف عقارك', 'Add property')),
             )
           : null,
       bottomNavigationBar: NavigationBar(
         selectedIndex: tab,
-        onDestinationSelected: (i) => setState(() => tab = i),
+        onDestinationSelected: (i) => setState(() => tab = lastTab = i),
         indicatorColor: AqarakColors.gold.withValues(alpha: 0.35),
-        destinations: const [
+        destinations: [
           NavigationDestination(
-              icon: Icon(Icons.home_outlined), label: 'الرئيسية'),
+              icon: const Icon(Icons.home_outlined),
+              label: tr('الرئيسية', 'Home')),
           NavigationDestination(
-              icon: Icon(Icons.favorite_border), label: 'المفضلة'),
+              icon: const Icon(Icons.favorite_border),
+              label: tr('المفضلة', 'Favorites')),
           NavigationDestination(
-              icon: Icon(Icons.person_outline), label: 'حسابي'),
+              icon: const Icon(Icons.person_outline),
+              label: tr('حسابي', 'Account')),
         ],
       ),
     );
